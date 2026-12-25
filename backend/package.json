@@ -1,0 +1,31 @@
+{
+  "name": "coldchain-backend",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "db:migrate": "prisma db push --accept-data-loss",
+    "db:seed": "tsx src/seed.ts",
+    "boot": "npm run db:migrate && npm run db:seed && npm start"
+  },
+  "dependencies": {
+    "@nestjs/common": "latest",
+    "@nestjs/core": "latest",
+    "@nestjs/platform-fastify": "latest",
+    "@nestjs/swagger": "latest",
+    "@fastify/static": "latest",
+    "@prisma/client": "^5.19.1",
+    "fastify": "latest",
+    "ioredis": "^5.4.1",
+    "reflect-metadata": "latest",
+    "rxjs": "latest",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.15",
+    "prisma": "^5.19.1",
+    "tsx": "^4.19.0",
+    "typescript": "latest"
+  }
+}

@@ -1,0 +1,119 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TempZone {
+  FROZEN_MINUS20
+  CHILLED_2_8
+}
+
+enum TruckStatus {
+  ACTIVE
+  BROKEN_DOWN
+  COOLING_FAILED
+  RETIRED
+}
+
+enum BookingStatus {
+  CONFIRMED
+  FAILED
+  CANCELLED
+}
+
+enum DisruptionStatus {
+  OPEN
+  RESOLVED
+}
+
+enum RescuePlanStatus {
+  PROPOSED
+  APPROVED
+  REJECTED
+}
+
+model Route {
+  id         String  @id @default(uuid())
+  originHub  String
+  destHub    String
+  trucks     Truck[]
+}
+
+model Truck {
+  id            String      @id @default(uuid())
+  routeId       String
+  route         Route       @relation(fields: [routeId], references: [id])
+  tempZone      TempZone
+  capacityPallets Int
+  usedPallets   Int         @default(0)
+  status        TruckStatus @default(ACTIVE)
+  version       Int         @default(0)
+  allocations   BookingAllocation[]
+  disruptions   Disruption[]
+
+  @@index([routeId, tempZone, status])
+}
+
+model Booking {
+  id             String   @id @default(uuid())
+  shipmentId     String
+  tempZone       TempZone
+  palletCount    Int
+  status         BookingStatus
+  idempotencyKey String   @unique
+  createdAt      DateTime @default(now())
+  allocations    BookingAllocation[]
+}
+
+model BookingAllocation {
+  id        String  @id @default(uuid())
+  bookingId String
+  booking   Booking @relation(fields: [bookingId], references: [id])
+  truckId   String
+  truck     Truck   @relation(fields: [truckId], references: [id])
+  pallets   Int
+}
+
+model Disruption {
+  id         String           @id @default(uuid())
+  truckId    String
+  truck      Truck            @relation(fields: [truckId], references: [id])
+  type       String
+  status     DisruptionStatus @default(OPEN)
+  detectedAt DateTime         @default(now())
+  rescuePlans RescuePlan[]
+}
+
+model RescuePlan {
+  id           String           @id @default(uuid())
+  disruptionId String
+  disruption   Disruption       @relation(fields: [disruptionId], references: [id])
+  status       RescuePlanStatus @default(PROPOSED)
+  version      Int              @default(0)
+  options      RescuePlanOption[]
+  createdAt    DateTime         @default(now())
+}
+
+model RescuePlanOption {
+  id               String     @id @default(uuid())
+  rescuePlanId     String
+  rescuePlan       RescuePlan @relation(fields: [rescuePlanId], references: [id])
+  candidateTruckId String
+  score            Float
+  rationale        String?
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  actor     String
+  action    String
+  entity    String
+  entityId  String
+  payload   Json
+  createdAt DateTime @default(now())
+}
