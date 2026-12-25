@@ -1,4 +1,4 @@
-FROM node:20-alpine
+FROM node:20-bookworm-slim
 WORKDIR /app
 ARG BACKEND_URL=http://backend:5000
 ENV BACKEND_URL=$BACKEND_URL
