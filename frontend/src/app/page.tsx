@@ -1,0 +1,5 @@
+import { ResetDemoData } from "../components/ResetDemoData";
+
+export default function OverviewPage() {
+  return <><section className="page-intro"><div><p className="eyebrow">CONTROL CENTER / OVERVIEW</p><h2>Keep every pallet moving.</h2><p className="subtitle">Monitor temperature controlled cargo and coordinate safe operations.</p></div><ResetDemoData /></section><div className="overview-grid"><div className="metric-card"><span>Fleet capacity</span><strong>8 trucks</strong><small>Live monitored</small></div><div className="metric-card"><span>Booking safety</span><strong>Atomic</strong><small>PostgreSQL transactions</small></div><div className="metric-card"><span>Retry protection</span><strong>Active</strong><small>Redis idempotency</small></div><div className="metric-card"><span>Rescue planning</span><strong>AI assisted</strong><small>Deterministic ranking</small></div></div><section className="panel intro-panel"><p className="eyebrow">OPERATIONS WORKSPACE</p><h3>Choose a workflow</h3><p>Use sidebar pages to monitor capacity, test booking safety, and manage cooling failure rescue plans.</p></section></>;
+}
